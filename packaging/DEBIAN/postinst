@@ -1,0 +1,37 @@
+#!/bin/sh
+set -e
+
+ENV=/etc/ox-bbb/env
+
+if [ "$1" = "configure" ]; then
+    # Secrets file: created once from the template, never overwritten.
+    if [ ! -e "$ENV" ]; then
+        install -d -m 755 /etc/ox-bbb
+        install -m 600 /usr/share/ox-bbb/env.example "$ENV"
+    fi
+
+    # Apache: proxy /meet/ to the join service (inherited by the OX vhost).
+    a2enmod -q proxy proxy_http headers >/dev/null
+    a2enconf -q ox-bbb >/dev/null
+    if apache2ctl -t >/dev/null 2>&1; then
+        systemctl reload apache2 || true
+    else
+        echo "ox-bbb: apache2 config test failed, not reloading (run apache2ctl -t)" >&2
+    fi
+
+    systemctl daemon-reload || true
+    systemctl enable ox-bbb-join.service >/dev/null 2>&1 || true
+    if grep -q '^BBB_SECRET=change-me$' "$ENV"; then
+        echo "ox-bbb: set BBB_SECRET in $ENV, then run: systemctl restart ox-bbb-join"
+    else
+        systemctl restart ox-bbb-join.service || true
+    fi
+
+    # Make browsers fetch the updated UI files.
+    if [ -x /opt/open-xchange/sbin/touch-appsuite ]; then
+        /opt/open-xchange/sbin/touch-appsuite >/dev/null 2>&1 || true
+    fi
+    echo "ox-bbb: restart OX to load the plugin manifest: systemctl restart open-xchange"
+fi
+
+exit 0

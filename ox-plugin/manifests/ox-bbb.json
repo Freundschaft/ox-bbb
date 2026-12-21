@@ -1,0 +1,7 @@
+[
+    {
+        "namespace": "core",
+        "path": "ox-bbb/register",
+        "requires": "bbb"
+    }
+]

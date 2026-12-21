@@ -1,0 +1,14 @@
+Package: ox-bbb
+Version: @VERSION@
+Architecture: all
+Maintainer: @MAINTAINER@
+Section: web
+Priority: optional
+Depends: python3 (>= 3.7), apache2, systemd (>= 247)
+Enhances: open-xchange-core
+Description: BigBlueButton video calls for the OX App Suite 7.10 calendar
+ Adds a BigBlueButton option to the OX App Suite calendar editor and
+ "Start as host" / "Copy guest link" buttons to appointments, plus a small
+ sandboxed join service (served under /meet/ on the OX vhost) that holds the
+ BigBlueButton secret. OX users start meetings as moderators; guests join
+ with the link once the meeting is running.
